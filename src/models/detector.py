@@ -66,7 +66,7 @@ def draw_boxes(image: Image.Image, boxes: dict) -> Image.Image:
 
 
 if __name__ == "__main__":
-    img = Image.open("data/test.png")
+    img = Image.open("dataset/test.png")
     det = Detector()
 
     objects = det.detect(img, ["oven", "pot", "person"])

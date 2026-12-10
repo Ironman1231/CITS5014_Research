@@ -161,7 +161,7 @@ def choose_images(images: list, question: str) -> list:
     return [p / total for p in probs]
 
 if __name__ == "__main__":
-    img = Image.open("data/test.png")
+    img = Image.open("dataset/test.png")
     # url = image_to_data_url(img)
     # print(url[:40], "...length:", len(url))
     # answer = ask(img, "List all the objects you can see in this image.")

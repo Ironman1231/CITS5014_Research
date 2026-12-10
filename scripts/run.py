@@ -31,9 +31,9 @@ def main():
     args = parser.parse_args()
 
     if args.dataset == "umd":
-        ds = UMD("data/umd")
+        ds = UMD("dataset/umd")
     else:
-        ds = ThreeDOI("data/3doi/3doi_easy_reasoning_val.pkl")
+        ds = ThreeDOI("dataset/3doi/3doi_easy_reasoning_val.pkl")
     args.out = args.out or f"output/{args.dataset}/object_first"
 
     # samples we may pick from: everything except the ones in --exclude-from

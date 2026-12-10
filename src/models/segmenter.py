@@ -38,7 +38,7 @@ if __name__ == "__main__":
     from detector import Detector
     from vlm import highlight_mask
 
-    img = Image.open("data/test.png")
+    img = Image.open("dataset/test.png")
 
     det = Detector()
     seg = Segmenter()
@@ -51,4 +51,4 @@ if __name__ == "__main__":
     for k, box in enumerate(knobs[:3]):
         mask = seg.segment_box(box)
         print(f"knob {k}: {mask.sum()} pixels")
-        highlight_mask(img, mask).save(f"data/check_mask_{k}.png")
+        highlight_mask(img, mask).save(f"dataset/check_mask_{k}.png")

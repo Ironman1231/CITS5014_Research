@@ -49,7 +49,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
 
-    ds = UMD("data/umd")
+    ds = UMD("dataset/umd")
     det = Detector()
     seg = Segmenter()
 

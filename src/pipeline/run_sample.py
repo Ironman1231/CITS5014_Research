@@ -58,6 +58,6 @@ if __name__ == "__main__":
     det = Detector()
     seg = Segmenter()
 
-    img = Image.open("data/test.png")
+    img = Image.open("dataset/test.png")
     mask, log = run_sample(img, "I need to preheat the oven.", det, seg, theta=0.5, out_dir="output/test")
     print(json.dumps(log, indent=2))
