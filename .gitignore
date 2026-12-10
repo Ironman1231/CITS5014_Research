@@ -1,0 +1,28 @@
+# Secrets: never commit the real API key
+.env
+!.env.example
+
+# Datasets and results (large, and easy to regenerate)
+data/
+output/
+
+# Logs from runs, e.g. nohup ... > full_v9.log
+*.log
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Virtual environments, if any are created inside the project
+.venv/
+venv/
+
+# Downloaded archives and model caches
+*.tar.gz
+*.zip
+hf_cache/
+
+# Editor and system files
+.vscode/
+.DS_Store
+.ipynb_checkpoints/
