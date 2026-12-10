@@ -1,5 +1,6 @@
 # Project Structure
 
+```text
 affordance-object-first/
 |-- README.md
 |-- requirements.txt
@@ -38,6 +39,7 @@ affordance-object-first/
 |   `-- review_worst.py
 `-- tests/
     `-- test_p_yes.py
+```
 
 # Environment Setup
 
