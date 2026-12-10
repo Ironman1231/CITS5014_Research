@@ -3,7 +3,7 @@
 !.env.example
 
 # Datasets and results (large, and easy to regenerate)
-data/
+dataset/
 output/
 
 # Logs from runs, e.g. nohup ... > full_v9.log
