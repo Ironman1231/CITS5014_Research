@@ -47,6 +47,21 @@ class Detector:
         cx1, cy1 = max(0, int(x1 - pw)), max(0, int(y1 - ph))
         cx2, cy2 = min(W, int(x2 + pw)), min(H, int(y2 + ph))
 
+        # Rex-Omni (Qwen2.5-VL) needs each side > 28 px; thin objects (e.g. a knife
+        # lying flat) can give a crop that is too small, so grow it around its centre.
+        MIN_SIDE = 56
+        cx1, cy1, cx2, cy2 = int(cx1), int(cy1), int(cx2), int(cy2)
+        if cx2 - cx1 < MIN_SIDE:
+            c = (cx1 + cx2) // 2
+            cx1 = max(0, c - MIN_SIDE // 2) # grow left from the centre, stop at the left edge
+            cx2 = min(image.width, cx1 + MIN_SIDE) # extend right by MIN_SIDE, stop at the right edge
+            cx1 = max(0, cx2 - MIN_SIDE) # if the right edge cut it short, shift left to keep MIN_SIDE
+        if cy2 - cy1 < MIN_SIDE:
+            c = (cy1 + cy2) // 2
+            cy1 = max(0, c - MIN_SIDE // 2)
+            cy2 = min(image.height, cy1 + MIN_SIDE)
+            cy1 = max(0, cy2 - MIN_SIDE)
+
         found = self.detect(image.crop((cx1, cy1, cx2, cy2)), names)
         return {
             name: [[b[0] + cx1, b[1] + cy1, b[2] + cx1, b[3] + cy1] for b in bs]

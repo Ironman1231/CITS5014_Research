@@ -51,6 +51,10 @@ def ask_text(question: str, max_tokens: int = 100) -> str:
     )
     return response.choices[0].message.content
 
+# NOTE: Not used in the main pipeline since v7 (kept for ablation).
+# Returns P(Yes) / (P(Yes) + P(No)) from logprobs for a single Yes/No question.
+# Used with draw_box in v1-v6 to score each object independently.
+# Replaced by choose() / choose_images(), which compare all options at once.
 def p_yes(image: Image.Image, question: str) -> float:
     """ask a yes/no question about the image and return P(yes), between 0 and 1."""
     response = client.chat.completions.create(
@@ -76,6 +80,10 @@ def p_yes(image: Image.Image, question: str) -> float:
         return 0.0
     return prob_yes / (prob_yes + prob_no)
 
+# NOTE: Not used in the main pipeline since v7 (kept for ablation).
+# Used in v1-v6 per-object scoring: draw ONE red box per object and ask
+# a Yes/No question for each one (NePTune-style). Replaced by
+# draw_numbered_boxes + choose(), which scores all objects in a single call.
 def draw_box(image: Image.Image, box, color="red", width=4) -> Image.Image:
     """Return a copy of the image with a rectangle drawn on it. box = (x1, y1, x2, y2) in pixels."""
     boxed = image.convert("RGB").copy()
