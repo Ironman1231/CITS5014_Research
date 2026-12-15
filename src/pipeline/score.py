@@ -5,7 +5,7 @@ from src.models.vlm import choose, draw_numbered_boxes
 MAX_OBJECTS = 20  # top_logprobs returns at most 20 options
 
 
-def step3_score(img, objects, affordance, theta=None, query=None, max_objects=1):
+def step3_score(img, objects, affordance, query=None, max_objects=1):
     """Adds "a" (relative probability, all a's sum to 1) to every object; returns the best one(s).
 
     theta is no longer used here; it is kept so the call in run_sample.py does not change.

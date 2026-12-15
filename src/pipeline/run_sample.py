@@ -10,7 +10,7 @@ from PIL import Image
 from src.models.vlm import highlight_mask
 from src.models.detector import draw_boxes
 from src.pipeline.propose import step1_propose
-from src.pipeline.reason import step2_affordance
+from src.pipeline.reason import step2_reason
 from src.pipeline.score import step3_score
 from src.pipeline.ground import step4_ground
 
@@ -21,8 +21,8 @@ def run_sample(img, query, det, seg, theta=0.5, out_dir=None, part_hints=True):
     img = img.convert("RGB")
 
     names, objects = step1_propose(img, det)
-    affordance = step2_affordance(query)
-    chosen = step3_score(img, objects, affordance, theta)
+    _, affordance = step2_reason(query)
+    chosen = step3_score(img, objects, affordance, query=query)
     final, candidates, kept, step4_calls = step4_ground(img, chosen, affordance, theta, det, seg, part_hints=part_hints)
 
     log = {

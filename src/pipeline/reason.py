@@ -1,13 +1,24 @@
 """Step 2: turn the query into an affordance (text only)."""
 
+import json
+import re
+
 from src.models.vlm import ask_text
+from src.prompts import load_prompt
 
 
-def step2_affordance(query: str) -> str:
-    answer = ask_text(
-        f'Here is a request about using an object: "{query}"\n'
-        "What single action must the target object part support? "
-        'Answer with one short verb or verb phrase only (e.g. "grasp", "cut", "contain", "pour", '
-        '"turn on and set the temperature"), and nothing else.'
-    )
-    return answer.strip().strip(".\"'").lower()
+def step2_reason(query):
+    """Read the request and return (object_name or None, action)."""
+    answer = ask_text(load_prompt("parse_request", query=query))
+
+    match = re.search(r"\{.*\}", answer, re.S)       # keep only the {...} part
+    try:
+        data = json.loads(match.group(0)) if match else {}
+    except json.JSONDecodeError:
+        data = {}
+
+    obj = data.get("object")
+    if not isinstance(obj, str) or obj.strip().lower() in ("", "null", "none"):
+        obj = None
+    action = data.get("action") or answer.strip()   # fall back to the raw answer
+    return (obj.strip() if obj else None), str(action).strip().lower()
