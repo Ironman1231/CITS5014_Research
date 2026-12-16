@@ -20,13 +20,20 @@ def run_sample(img, query, det, seg, theta=0.5, out_dir=None, part_hints=True):
     t0 = time.perf_counter()
     img = img.convert("RGB")
 
-    names, objects = step1_propose(img, det)
-    _, affordance = step2_reason(query)
-    chosen = step3_score(img, objects, affordance, query=query)
-    final, candidates, kept, step4_calls = step4_ground(img, chosen, affordance, theta, det, seg, part_hints=part_hints)
+    # names, objects = step1_propose(img, det)
+    # _, affordance = step2_reason(query)
+    # chosen = step3_score(img, objects, affordance, query=query)
+
+    target, affordance = step2_reason(query)
+    names, objects = step1_propose(img, det, extra=[target] if target else None)
+    chosen = step3_score(img, objects, affordance, query=query, target=target)
+
+    final, candidates, kept, step4_calls = step4_ground(
+        img, chosen, affordance, theta, det, seg, part_hints=part_hints, query=query)
 
     log = {
         "query": query,
+        "target": target,
         "affordance": affordance,
         "listed_objects": names,
         "objects": [{"name": o["name"], "box": o["box"], "a": round(o["a"], 4)} for o in objects],

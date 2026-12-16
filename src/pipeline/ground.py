@@ -5,6 +5,7 @@ from PIL import Image
 
 from src.models.vlm import ask, choose_images, highlight_mask
 from src.pipeline.propose import parse_list
+from src.prompts import load_prompt
 
 MAX_GROUPS = 20  # top_logprobs returns at most 20 options
 
@@ -20,7 +21,7 @@ def zoom(img, box, margin=0.2, min_side=512):
     return crop.resize((int(crop.width * scale), int(crop.height * scale)), Image.BICUBIC), (cx1, cy1, cx2, cy2)
 
 
-def step4_ground(img, chosen, affordance, theta, det, seg, top_groups=1, part_hints=False):
+def step4_ground(img, chosen, affordance, theta, det, seg, top_groups=1, part_hints=False, query=None):
     """Returns (final mask, all candidates, kept candidates, number of VLM calls)."""
     seg.set_image(img)
     candidates = []
@@ -29,14 +30,12 @@ def step4_ground(img, chosen, affordance, theta, det, seg, top_groups=1, part_hi
     for obj in chosen:
         crop, _ = zoom(img, obj["box"], margin=0.0)
         hints = " (for example an inner cavity, an opening, a flat surface or an edge)" if part_hints else ""
-        answer = ask(
-            crop,
-            f"This is a {obj['name']}. List its distinct visible parts, "
-            f"including any region or surface used to {affordance}{hints}. "
-            "Answer with a comma-separated list of short part names, and nothing else.",
-        )
+        answer = ask(crop, load_prompt("list_parts", name=obj["name"], query=query, hints=hints))
         calls += 1
-        part_names = parse_list(answer)
+        # A refusal ("I'm sorry, ...") is not a list of parts: treat it as no parts,
+        # so the whole object becomes the only candidate below.
+        refused = any(w in answer.lower() for w in ("sorry", "can't", "cannot", "unable"))
+        part_names = [] if refused else parse_list(answer)
         found = det.detect_in_box(img, obj["box"], part_names)
 
         part_boxes = [(n, b) for n, boxes in found.items() for b in boxes]
@@ -64,8 +63,7 @@ def step4_ground(img, chosen, affordance, theta, det, seg, top_groups=1, part_hi
         names = sorted({g[0]["object"] for g in groups})
         probs = choose_images(
             views,
-            f"Each option highlights a different part of the {' / '.join(names)} in red. "
-            f"Which option highlights the part a person would use to {affordance}?",
+            load_prompt("part_score", names=" / ".join(names), query=query),
         )
         calls += 1
     else:

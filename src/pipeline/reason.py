@@ -21,4 +21,6 @@ def step2_reason(query):
     if not isinstance(obj, str) or obj.strip().lower() in ("", "null", "none"):
         obj = None
     action = data.get("action") or answer.strip()   # fall back to the raw answer
+    if obj:
+        obj = re.sub(r"^(a|an|the)\s+", "", obj.strip(), flags=re.I)   # drop a leading article
     return (obj.strip() if obj else None), str(action).strip().lower()

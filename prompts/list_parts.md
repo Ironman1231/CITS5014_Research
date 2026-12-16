@@ -1,0 +1,1 @@
+This is a {name}. List its distinct visible parts, including any part a person would interact with to fulfil this request: "{query}"{hints}. Answer with a comma-separated list of short part names, and nothing else.

@@ -90,3 +90,60 @@ API_KEY=sk-...
 python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 python -c "from rex_omni import RexOmniWrapper; from sam2.sam2_image_predictor import SAM2ImagePredictor; print('ok')"
 ```
+
+# Datasets
+
+All datasets live under `dataset/` (not tracked by Git). Run every command from the project root.
+
+## 3DOI (from RAGNet)
+
+3DOI is a subset of RAGNet, which is released on Hugging Face as a single ~35 GB `data.zip` containing every subset. Make sure at least 50 GB of disk space is free.
+
+### 1. Download
+
+```bash
+hf download wudongming/RAGNet data.zip --repo-type dataset --local-dir dataset/ragnet_zip
+```
+
+`--repo-type dataset` is required: RAGNet is a dataset repository, and the default type is `model`.
+
+### 2. Extract only the 3DOI files
+
+Check the paths inside the zip first:
+
+```bash
+unzip -l dataset/ragnet_zip/data.zip | grep 3doi | head -20
+```
+
+Then extract the images and the annotation file, and move them into `dataset/3doi/`:
+
+```bash
+unzip dataset/ragnet_zip/data.zip "data/3doi/*" "data/3doi_easy_reasoning_val.pkl" -d dataset/tmp
+mv dataset/tmp/data/3doi dataset/3doi
+mv dataset/tmp/data/3doi_easy_reasoning_val.pkl dataset/3doi/
+rm -r dataset/tmp
+```
+
+`3doi_easy_reasoning_val.pkl` is the reasoning-instruction split used by A4-Agent; the plain `3doi_val.pkl` is not needed.
+
+### 3. Link `data` to `dataset`
+
+The image paths stored in the pkl start with `./data/3doi/...`. A symlink makes them resolve without changing the pkl:
+
+```bash
+ln -s dataset data
+```
+
+`data` is listed in `.gitignore`, so the link is not committed.
+
+### 4. Check
+
+```bash
+python -c "from src.data.threedoi import ThreeDOI; d = ThreeDOI('dataset/3doi/3doi_easy_reasoning_val.pkl'); print(len(d)); s = d[0]; print(s['query'], s['image'].size)"
+```
+
+The zip can then be deleted to free space:
+
+```bash
+rm -r dataset/ragnet_zip
+```
