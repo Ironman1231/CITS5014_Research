@@ -95,6 +95,41 @@ python -c "from rex_omni import RexOmniWrapper; from sam2.sam2_image_predictor i
 
 All datasets live under `dataset/` (not tracked by Git). Run every command from the project root.
 
+## UMD Part Affordance
+
+The UMD Part Affordance Dataset (Myers et al., ICRA 2015) is available from its project page:
+http://users.umiacs.umd.edu/~fer/affordance/part-affordance-dataset/
+
+### 1. Download and extract
+
+Download the **tools** archive from the project page into `dataset/`, extract it, and rename the extracted `tools/` folder to `umd_raw/`:
+
+```bash
+wget -P dataset https://obj.umiacs.umd.edu/part-affordance/part-affordance-dataset-tools.tar.gz
+tar -xzf dataset/part-affordance-dataset-tools.tar.gz -C dataset
+mv dataset/tools dataset/umd_raw
+```
+
+### 2. Preprocess
+
+Following A4-Agent, every 30th frame (starting from frame 2) is kept, and one ground-truth mask is generated per affordance from the `_label_rank.mat` files. This gives 2,004 samples in `dataset/umd/`:
+
+```bash
+python src/data/preprocess_umd_new.py
+```
+
+The script reads `dataset/umd_raw/` and writes `dataset/umd/`.
+
+Note: the bowl, cup and pot "grasp" samples have empty ground-truth masks, because UMD labels grasping these objects as `wrap-grasp`.
+
+### 3. Check
+
+```bash
+python -c "from src.data.umd import UMD; d = UMD('dataset/umd'); print(len(d)); s = d[0]; print(s['id'], '|', s['query'], '|', s['image'].size)"
+```
+
+It should print 2004.
+
 ## 3DOI (from RAGNet)
 
 3DOI is a subset of RAGNet, which is released on Hugging Face as a single ~35 GB `data.zip` containing every subset. Make sure at least 50 GB of disk space is free.
