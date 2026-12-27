@@ -107,7 +107,8 @@ Download the **tools** archive from the project page into `dataset/`, extract it
 ```bash
 wget -P dataset https://obj.umiacs.umd.edu/part-affordance/part-affordance-dataset-tools.tar.gz
 tar -xzf dataset/part-affordance-dataset-tools.tar.gz -C dataset
-mv dataset/tools dataset/umd_raw
+mv dataset/part-affordance-dataset/tools dataset/umd_raw
+rm -rf dataset/part-affordance-dataset
 ```
 
 ### 2. Preprocess
