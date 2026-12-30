@@ -51,6 +51,12 @@ def step4_ground(img, chosen, affordance, theta, det, seg, top_groups=1, part_hi
     for c in candidates:
         groups.setdefault((c["object"], c["part"]), []).append(c)
     groups = list(groups.values())[:MAX_GROUPS]
+    # `groups` looks like this (a list of groups, each group is a list of candidate dicts):
+    # [
+    #     [{"object": "pot", "part": "lid", "box": [...], "mask": ..., "b": 0.0, ...}],
+    #     [{"object": "pot", "part": "handle", "box": [...], "mask": ..., "b": 0.0, ...},
+    #      {"object": "pot", "part": "handle", "box": [...], "mask": ..., "b": 0.0, ...}],
+    # ]
 
     # one zoomed view per group, with every member of the group highlighted
     if len(groups) > 1:

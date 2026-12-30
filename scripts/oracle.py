@@ -57,7 +57,7 @@ def oracle_part(candidates, gt):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--oracle", choices=["object", "part"], required=True)
+    parser.add_argument("--oracle", choices=["object", "part", "none"], required=True)
     parser.add_argument("--dataset", choices=["umd", "3doi"], required=True)
     parser.add_argument("--limit", type= int, required=True, help="same --limit as the reused run")
     parser.add_argument("--run", required=True, help="output folder of a normal run")
